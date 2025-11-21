@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hello there chatting page</title>
+  </head>
+  <body>
+    <h1>Random Page</h1>
+    <button onclick="StartConnection()">Establish Connection</button>
+    <input type="text" placeholder="Enter the message" id="messageinput" />
+    <button id="sendMessageButton">Send</button>
+    <h2>Messages:</h2>
+    <div id="msg-box" style="border: 2px solid black"></div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      let socket
+      const StartConnection = () => {
+        if (socket && socket.connected) {
+          console.log("Already connected")
+          return
+        }
+        socket = io()
+        console.log("Connection established")
+        // get the current-message event from server and get the message
+        socket.on("current-message", (message) => {
+          //   console.log("The message from server is:", message)
+          const messagebox = document.getElementById("msg-box")
+          const p = document.createElement("p")
+          p.innerText = message
+          messagebox.append(p)
+        })
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const sendButton = document.getElementById("sendMessageButton")
+        const inputContent = document.getElementById("messageinput")
+        sendButton.addEventListener("click", (e) => {
+          const messageContent = inputContent.value
+          //   console.log("The message content is:", messageContent)
+          socket.emit("user-message", messageContent)
+        })
+      })
+    </script>
+  </body>
+</html>
